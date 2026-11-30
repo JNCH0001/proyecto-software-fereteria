@@ -1,193 +1,371 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ferretería KateRey · Gestión de Inventario y Pedidos</title>
-  <meta name="description" content="Sistema web de inventario y pedidos anticipados con adelanto de Ferretería KateRey, El Alto.">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Distribuidor de materiales de construcción garantizados. Cemento, acero y más.">
+  <title>Distribuidor KateRey</title>
   <link rel="stylesheet" href="estilos.css">
 </head>
+
 <body>
 
-  <!-- ── CABECERA PRINCIPAL ──────────────────────────────────────────────── -->
-  <header class="barra-superior">
-    <div class="contenedor header-contenido">
-      <div class="logo-bloque">
-        <h1>🏗️ Ferretería KateRey</h1>
-        <p class="subtitulo-negocio">Av. Panamericana · Zona San Roque (Distrito 7, El Alto)</p>
+  <!-- ── HEADER ──────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-top-bar">
+      <div class="branding">
+        <h1>Distribuidor KateRey</h1>
+        <p>Material de construcción garantizado</p>
       </div>
-      <nav class="nav-principal" aria-label="Navegación principal">
-        <a href="#seccion-registro-pedido" class="enlace-nav">➕ Nuevo Pedido</a>
-        <a href="#seccion-bandeja-pedidos" class="enlace-nav">📋 Pedidos del Día</a>
-        <a href="#seccion-catalogo-stock" class="enlace-nav">📦 Catálogo y Stock</a>
-      </nav>
+
+      <!-- SWITCH DESLIZANTE MODO OSCURO EN LA ESQUINA SUPERIOR DERECHA -->
+      <div class="contenedor-tema-switch" title="Cambiar tema (Claro / Oscuro)">
+        <span class="tema-icon-label" aria-hidden="true"></span>
+        <button type="button" id="tema-toggle" class="switch-tema" role="switch" aria-checked="false"
+          aria-label="Cambiar entre modo claro y oscuro">
+          <span class="switch-thumb">☀️</span>
+        </button>
+        <span class="tema-icon-label" aria-hidden="true"></span>
+      </div>
     </div>
+
+    <nav>
+      <ul>
+        <li><a href="#Catalogo" class="btn-nav">📋 Catálogo</a></li>
+        <li><a href="#Tablero" class="btn-nav">📊 Tablero</a></li>
+        <li><a href="#Horarios" class="btn-nav">🕒 Horarios</a></li>
+        <li><a href="#Ubicacion" class="btn-nav">📍 Ubicación</a></li>
+        <li><button type="button" id="cargar-remoto" class="btn-nav">🔄 Productos Remotos</button></li>
+        <li><a href="panel.html" class="btn-nav btn-nav-panel">🔐 Panel Dueño</a></li>
+        <li class="carrito-indicador">
+          <a href="#resumen-carrito" class="btn-nav">🛒 Carrito <span id="total-carrito">0</span></a>
+        </li>
+      </ul>
+    </nav>
   </header>
 
-  <main class="contenedor principal">
+  <!-- ── MAIN ────────────────────────────────────────────────────────── -->
+  <main>
 
-    <!-- ── 1. FORMULARIO DE PEDIDOS ANTICIPADOS (HU-02 / RF-04 / RNF-02) ──── -->
-    <section id="seccion-registro-pedido" aria-labelledby="titulo-registro" class="tarjeta-seccion">
-      <div class="seccion-cabecera">
-        <h2 id="titulo-registro">📝 Registrar Pedido Anticipado con Adelanto</h2>
-        <p class="ayuda-seccion">
-          Ingresa los datos del encargo acordado en mostrador. El saldo se calcula de forma automática.
-        </p>
-      </div>
+    <!-- ── CATÁLOGO ──────────────────────────────────────────────────── -->
+    <section id="Catalogo">
+      <h2>Nuestro Catálogo</h2>
 
-      <form id="form-pedido" class="formulario-mostrador" novalidate>
-        <div class="grid-formulario">
-
-          <!-- Campo 1: Cliente -->
-          <div class="grupo-campo">
-            <label for="cliente">Nombre del Cliente <span class="requerido">*</span></label>
-            <input id="cliente" name="cliente" type="text" placeholder="Ej: Policarpio Quispe" required autocomplete="name">
-          </div>
-
-          <!-- Campo 2: Teléfono / Celular -->
-          <div class="grupo-campo">
-            <label for="telefono">Celular / Teléfono <span class="requerido">*</span></label>
-            <input id="telefono" name="telefono" type="tel" placeholder="Ej: 76543210" required pattern="[0-9]{7,8}">
-          </div>
-
-          <!-- Campo 3: Material -->
-          <div class="grupo-campo">
-            <label for="producto-select">Material / Producto <span class="requerido">*</span></label>
-            <select id="producto-select" name="producto_id" required>
-              <option value="">Cargando catálogo...</option>
-            </select>
-          </div>
-
-          <!-- Campo 4: Cantidad -->
-          <div class="grupo-campo">
-            <label for="cantidad">Cantidad de Unidades <span class="requerido">*</span></label>
-            <input id="cantidad" name="cantidad" type="number" min="1" step="1" value="1" required>
-          </div>
-
-          <!-- Campo 5: Adelanto Recibido -->
-          <div class="grupo-campo">
-            <label for="adelanto">Adelanto Recibido (Bs) <span class="requerido">*</span></label>
-            <input id="adelanto" name="adelanto" type="number" min="0" step="0.50" value="100.00" required>
-            <small class="pista">Monto de referencia habitual: Bs 100.00</small>
-          </div>
-
-          <!-- Campo 6: Fecha convenida -->
-          <div class="grupo-campo">
-            <label for="fecha-entrega">Fecha Prometida de Entrega <span class="requerido">*</span></label>
-            <input id="fecha-entrega" name="fecha_entrega" type="date" required>
-          </div>
-
-        </div>
-
-        <!-- Previsualización del Saldo en Vivo (RF-05) -->
-        <div id="calculo-saldo-previo" class="caja-calculo-saldo" role="status">
-          Selecciona un material y cantidad para calcular el saldo.
-        </div>
-
-        <div class="acciones-formulario">
-          <button type="submit" class="btn-primario btn-confirmar-pedido">
-            💾 Registrar Pedido en Base de Datos
+      <!-- BUSCADOR Y FILTROS -->
+      <div class="controles">
+        <div class="buscador-caja">
+          <input type="search" id="buscador" placeholder="Buscar producto… (ej: cemento, acero, arena)"
+            aria-label="Buscar producto">
+          <button type="button" id="btn-buscar">
+            <svg class="icono-buscar" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+              aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>Buscar</span>
           </button>
         </div>
 
-        <!-- Mensajes de éxito o error del servidor -->
-        <div id="aviso-pedido" role="status" hidden></div>
-      </form>
+        <p id="resultado" aria-live="polite"></p>
+      </div>
+
+      <!-- Estado de carga, vacío o error con botón de reintentar (Día 13) -->
+      <div id="estado-catalogo" role="status"></div>
+
+      <div id="lista-productos"></div>
+    </section>
+  
+
+    <!-- ── RESUMEN DEL CARRITO ───────────────────────────────────────── -->
+    <section id="resumen-carrito" style="display: none;" aria-label="Resumen de tu pedido">
+      <h2>Resumen de tu Pedido</h2>
+      <div id="lista-items-carrito" class="contenedor-items"></div>
+
+      <div class="total-carrito">
+        <h3>Total Estimado: <span id="monto-total">Bs 0.00</span></h3>
+        <button class="btn-pedido" id="btn-ir-formulario">Continuar con mis datos →</button>
+        <button class="btn-seguir-comprando" id="btn-seguir">Seguir comprando</button>
+      </div>
     </section>
 
-    <!-- ── 2. BANDEJA DE PEDIDOS DE HOY (HU-03 / HU-04 / RF-07 / RF-08) ───── -->
-    <section id="seccion-bandeja-pedidos" aria-labelledby="titulo-pedidos" class="tarjeta-seccion">
-      <div class="seccion-cabecera cabecera-con-acciones">
-        <div>
-          <h2 id="titulo-pedidos">📋 Bandeja de Compromisos y Entregas</h2>
-          <p class="ayuda-seccion">
-            Supervisa los materiales que deben despacharse hoy y cobra el saldo pendiente al momento de la entrega.
+    <!-- ── FORMULARIO DE PEDIDO ──────────────────────────────────────── -->
+    <section id="pedido">
+      <h2>Hacer un pedido</h2>
+
+      <form id="formulario-pedido" action="#" method="post">
+
+        <fieldset>
+          <legend>Tus datos</legend>
+
+          <p>
+            <label for="nombre">Nombre completo</label>
+            <input type="text" id="nombre" name="nombre" autocomplete="name" required>
           </p>
+
+          <p>
+            <label for="email">Correo electronico</label>
+            <input type="email" id="email" name="email" autocomplete="email" required>
+          </p>
+
+          <p>
+            <label for="telefono">Telefono</label>
+            <input type="tel" id="telefono" name="telefono" autocomplete="tel" pattern="[0-9]{7,8}"
+              title="7 u 8 digitos, sin espacios" required>
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tu pedido</legend>
+
+          <p>
+            <label for="fecha">Fecha de entrega</label>
+            <input type="date" id="fecha" name="fecha" required>
+          </p>
+
+          <p>
+            <label for="notas">Alguna indicacion</label>
+            <textarea id="notas" name="notas" rows="3"></textarea>
+          </p>
+
+          <p>
+            <input type="checkbox" id="terminos" name="terminos" required>
+            <label for="terminos">Acepto que el pedido se confirma por telefono o WhatsApp</label>
+          </p>
+        </fieldset>
+
+        <button type="submit" class="btn-pedido">Enviar pedido</button>
+      </form>
+
+      <!-- Confirmación de pedido y recibo PDF -->
+      <div id="confirmacion-pedido" style="display: none;" class="tarjeta-confirmacion">
+        <div class="icono-exito">✅</div>
+        <h3>¡Pedido registrado con éxito!</h3>
+        <p>Se ha generado tu <strong>Recibo oficial en PDF</strong> y abierto el chat de WhatsApp con el número de
+          KateRey.</p>
+        <div class="bloque-codigo-recibo">
+          <span>N° de Recibo:</span>
+          <strong id="conf-codigo-recibo">KR-00000</strong>
         </div>
-        <div class="contador-pendientes-caja">
-          <span class="etiqueta-contador">Pendientes de hoy</span>
-          <span id="total-pendientes" class="numero-contador">0</span>
+        <div class="acciones-recibo">
+          <button type="button" id="btn-compartir-pdf" class="btn-compartir-pdf">
+            📤 Compartir archivo PDF a WhatsApp
+          </button>
+          <button type="button" id="btn-re-descargar-pdf" class="btn-descargar-pdf">
+            📄 Volver a descargar PDF
+          </button>
+          <a id="btn-abrir-whatsapp-link" href="#" target="_blank" class="btn-abrir-wa">
+            💬 Abrir chat WhatsApp
+          </a>
         </div>
+        <p class="nota-adjuntar">💡 <em>En celular puedes usar "Compartir archivo PDF a WhatsApp". En computadora, el
+            PDF ya fue descargado; solo arrástralo o usa el clip (📎) en el chat abierto.</em></p>
       </div>
-
-      <!-- Filtros de fecha y búsqueda -->
-      <div class="barra-filtros-pedidos">
-        <div class="filtro-campo">
-          <label for="fecha-consulta">Fecha de entrega:</label>
-          <input id="fecha-consulta" type="date">
-        </div>
-
-        <div class="filtro-campo campo-flexible">
-          <label for="buscar-cliente">Buscar por cliente o teléfono:</label>
-          <input id="buscar-cliente" type="search" placeholder="Escribe el nombre o teléfono…">
-        </div>
-
-        <button type="button" id="btn-recargar-pedidos" class="btn-secundario">
-          🔄 Actualizar
-        </button>
-      </div>
-
-      <!-- Estado de carga, error con reintentar o vacío de pedidos -->
-      <div id="estado-pedidos" role="status">
-        <div class="estado-alerta estado-cargando">
-          <span class="icono-spinner">⏳</span>
-          <span>Cargando compromisos del día...</span>
-        </div>
-      </div>
-
-      <!-- Lista dinámica de pedidos -->
-      <ul id="lista-pedidos" class="lista-pedidos-mostrador" aria-live="polite"></ul>
     </section>
 
-    <!-- ── 3. CATÁLOGO Y CONSULTA DE STOCK (HU-01 / RF-01 / RNF-05) ───────── -->
-    <section id="seccion-catalogo-stock" aria-labelledby="titulo-catalogo" class="tarjeta-seccion">
-      <div class="seccion-cabecera">
-        <h2 id="titulo-catalogo">📦 Catálogo de Materiales y Existencias en Almacén</h2>
-        <p class="ayuda-seccion">
-          Consulta existencias en tiempo real desde el mostrador para confirmar la venta inmediata al cliente.
-        </p>
-      </div>
+    <!-- ── TABLERO DE CARGA Y PEDIDO CON CAMIÓN ──────────────────────── -->
+    <section id="Tablero" class="seccion-tablero">
+      <h2>Tablero de Carga y Pedido Rápido</h2>
+      <p class="tablero-subtitulo">
+        Arma tu pedido agregando materiales con el botón <strong>(+)</strong> en Stock o arrastrándolos directamente a
+        tu Pedido.
+        Observa cómo tu <strong>camión de despacho</strong> se va llenando en tiempo real y presiona <strong>Confirmar
+          Pedido</strong> para continuar con tus datos.
+      </p>
 
-      <!-- Buscador y Filtros por Categoría -->
-      <div class="barra-controles-catalogo">
-        <div class="buscador-materiales">
-          <label for="buscador-prod" class="sr-only">Buscar material</label>
-          <input id="buscador-prod" type="search" placeholder="🔍 Buscar por nombre (ej: Cemento Viacha, Barra corrugada, Arena)...">
+      <div id="tablero" class="contenedor-tablero tablero-dos-columnas">
+        <!-- Columna 1: Stock de Almacén -->
+        <div class="columna columna-stock" data-columna="stock">
+          <div class="columna-header">
+            <h3>📦 Materiales en Stock (Almacén)</h3>
+            <span class="total">0 materiales · 0 unidades</span>
+          </div>
+          <ul class="lista-columna"></ul>
         </div>
 
-        <div id="filtros-categoria" class="botones-categoria" role="group" aria-label="Filtrar por categoría">
-          <button type="button" class="btn-categoria activo" data-categoria="todos">Todos los Materiales</button>
-          <button type="button" class="btn-categoria" data-categoria="cemento">🏗️ Cemento</button>
-          <button type="button" class="btn-categoria" data-categoria="acero">🔩 Acero y Fierro</button>
-          <button type="button" class="btn-categoria" data-categoria="agregados">⏳ Áridos y Agregados</button>
-          <button type="button" class="btn-categoria" data-categoria="mamposteria">🧱 Mampostería</button>
+        <!-- Columna 2: Pedido / Carga -->
+        <div class="columna columna-pedido" data-columna="pedido">
+          <div class="columna-header">
+            <h3>📋 Mi Pedido (Carga para Despacho)</h3>
+            <span class="total">0 materiales · 0 unidades</span>
+          </div>
+          <ul class="lista-columna"></ul>
+
+          <!-- Botón para transferir y continuar al formulario -->
+          <button type="button" id="btn-pedir-tablero" class="btn-pedido btn-tablero-pedido">
+            🚚 Confirmar este Pedido y Continuar con mis Datos →
+          </button>
         </div>
       </div>
 
-      <!-- Estado de carga, vacío o error con botón de reintentar -->
-      <div id="estado-catalogo" role="status">
-        <div class="estado-alerta estado-cargando">
-          <span class="icono-spinner">⏳</span>
-          <span>Consultando catálogo de Ferretería KateRey...</span>
+      <div class="grafico-contenedor">
+        <h3>🚚 Nivel de Carga del Camión de Despacho KateRey</h3>
+        <canvas id="grafico" width="550" height="260">
+          Visualización en tiempo real del camión volqueta KateRey llenándose según las unidades de tu pedido.
+        </canvas>
+      </div>
+    </section>
+
+    <!-- ── HORARIOS ──────────────────────────────────────────────────── -->
+    <section id="Horarios" class="seccion-destacada seccion-horarios">
+      <div class="horarios-card">
+        <div class="horarios-icono" aria-hidden="true">🕒</div>
+        <div class="horarios-info">
+          <h2>Horarios de Atención y Despacho Continuo</h2>
+          <div class="horarios-destacado">
+            <span class="badge-abierto">● Abierto Lunes a Domingo</span>
+            <span class="horario-texto-principal">7:00 a 18:00 (Horario continuo)</span>
+          </div>
+          <div class="horarios-grid">
+            <div class="horario-col">
+              <strong>🏭 Despacho en Almacén:</strong>
+              <p>Carga inmediata de volquetas y camiones desde las 7:00 AM.</p>
+            </div>
+            <div class="horario-col">
+              <strong>🚚 Fletes y Entrega en Obra:</strong>
+              <p>Entregas programadas en toda la ciudad sin retrasar tu vaciado.</p>
+            </div>
+            <div class="horario-col">
+              <strong>💬 Cotizaciones WhatsApp:</strong>
+              <p>Recepción de consultas y pedidos digitales 24/7.</p>
+            </div>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Grilla de productos -->
-      <div id="lista-productos" class="grilla-materiales" aria-live="polite"></div>
+    <!-- ── UBICACIÓN (CON IMAGEN Y GEOLOCALIZACIÓN) ──────────────────── -->
+    <section id="Ubicacion" class="seccion-destacada seccion-ubicacion">
+      <div class="ubicacion-layout">
+        <div class="ubicacion-datos">
+          <span class="etiqueta-seccion">📍 Centro de Distribución y Operaciones</span>
+          <h2>¿Dónde estamos ubicados?</h2>
+          <p class="ubicacion-subtitulo">
+            Visita nuestro almacén central para retiro directo de material o solicita despacho con transporte pesado
+            hasta tu obra.
+          </p>
+
+          <div class="tarjetas-contacto-ubicacion">
+            <div class="item-contacto">
+              <span class="icono-contacto">🏢</span>
+              <div>
+                <strong>Dirección Almacén Central:</strong>
+                <address>Av. Principal s/n, Zona Industrial KateRey, La Paz - Bolivia</address>
+              </div>
+            </div>
+
+            <div class="item-contacto">
+              <span class="icono-contacto">📞</span>
+              <div>
+                <strong>Teléfono y WhatsApp directo:</strong>
+                <span>+591 69389264 (Confirmación inmediata)</span>
+              </div>
+            </div>
+
+            <div class="item-contacto">
+              <span class="icono-contacto">🚚</span>
+              <div>
+                <strong>Capacidad Logística:</strong>
+                <span>Volquetas de 6m³, camiones de alto tonelaje y estibadores para descarga rápida.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bloque-calculo-distancia">
+            <button id="ubicarme" class="btn-pedido btn-ubicarme" type="button">
+              📍 Calcular mi distancia a KateRey
+            </button>
+            <p id="estado-ubicacion" class="estado-ubicacion" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="ubicacion-visual">
+          <div class="marco-imagen-ubicacion">
+            <img src="ubicacion.jpg" alt="Mapa y centro de distribución de materiales de construcción KateRey"
+              class="img-ubicacion" loading="lazy">
+            <div class="badge-mapa-flotante">
+              <span>📍 Almacén KateRey · La Paz</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <footer class="pie-pagina">
-    <div class="contenedor pie-contenido">
-      <p>
-        <strong>Ferretería KateRey</strong> · Sistema de Gestión de Inventario y Pedidos Anticipados<br>
-        Universidad Mayor de San Andrés · Carrera de Informática (Sede Colquencha)<br>
-        Autor: <strong>Jhamil Najum Chino Huarachi</strong> · Noviembre 2026
-      </p>
+  <!-- ── ASIDE: ¿SABÍAS QUE? CON IMAGEN ────────────────────────────── -->
+  <aside class="seccion-sabias">
+    <div class="sabias-card">
+      <div class="sabias-imagen-col">
+        <img src="sabias-fabrica.jpg" alt="Trabajo directo con fábrica de materiales de construcción" class="img-sabias"
+          loading="lazy">
+        <div class="badge-garantia">
+          <span>🏅 100% Garantizado de Fábrica</span>
+        </div>
+      </div>
+      <div class="sabias-contenido-col">
+        <span class="etiqueta-seccion">💡 Calidad & Ahorro para tu Construcción</span>
+        <h3>¿Sabías qué? Trabajamos directo con fábrica</h3>
+        <p>
+          En <strong>Distribuidor KateRey</strong> eliminamos los sobreprecios de intermediarios. Todos nuestros lotes
+          de cemento, acero corrugado, áridos y bloques llegan directamente desde las plantas de producción para
+          garantizarte <strong>el precio más justo</strong> y materiales frescos listos para la obra.
+        </p>
+        <ul class="lista-ventajas-fabrica">
+          <li>✔ <strong>Cemento fresco recién embolsado:</strong> Sin bolsas compactadas ni humedad.</li>
+          <li>✔ <strong>Acero corrugado certificado:</strong> Conforme a norma técnica estructural y peso reglamentario.
+          </li>
+          <li>✔ <strong>Pesaje y cubicaje transparente:</strong> Recibes exactamente los metros cúbicos y unidades
+            acordadas.</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="footer-contenido">
+      <div class="footer-col">
+        <h4>Distribuidor KateRey</h4>
+        <p>Material de construcción garantizado para empresas constructoras, maestros de obra y particulares.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Atención y Contacto</h4>
+        <p>📞 Tel: 69389264<br>📍 Av. Principal s/n, La Paz - Bolivia<br>🕒 Horario: 7:00 - 18:00 (Continuo)</p>
+      </div>
+      <div class="footer-col">
+        <h4>Seguridad y Respaldo</h4>
+        <p>Generación instantánea de Recibo Oficial en PDF y confirmación directa por WhatsApp.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Distribuidor KateRey · Desarrollado por Jhamil Najum Chino Huarachi</p>
     </div>
   </footer>
 
+  <!-- ── SCRIPTS (ORDEN CORRECTO) ────────────────────────────────────── -->
+  <!-- 1. Librerías externas -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="jquery-3.7.1.min.js"></script>
+
+  <!-- 2. Datos y funciones base -->
+  <script src="datos.js"></script>
+  <script src="recivo.js"></script>
+  <script src="funciones.js"></script>
+  <script src="render.js"></script>
+
+  <!-- 3. Módulos nuevos -->
+  <script src="notificaciones.js"></script>
+  <script src="validaciones.js"></script>
+  <script src="preferencias.js"></script>
+  <script src="remoto.js"></script>
+  <script src="tablero.js"></script>
+
+  <!-- 4. Lógica principal -->
   <script src="app.js"></script>
+  <script src="eventos.js"></script>
+  <script src="jquery-panel.js"></script>
+
 </body>
+
 </html>
