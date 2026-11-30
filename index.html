@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferretería KateRey · Gestión de Inventario y Pedidos</title>
+  <meta name="description" content="Sistema web de inventario y pedidos anticipados con adelanto de Ferretería KateRey, El Alto.">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- ── CABECERA PRINCIPAL ──────────────────────────────────────────────── -->
+  <header class="barra-superior">
+    <div class="contenedor header-contenido">
+      <div class="logo-bloque">
+        <h1>🏗️ Ferretería KateRey</h1>
+        <p class="subtitulo-negocio">Av. Panamericana · Zona San Roque (Distrito 7, El Alto)</p>
+      </div>
+      <nav class="nav-principal" aria-label="Navegación principal">
+        <a href="#seccion-registro-pedido" class="enlace-nav">➕ Nuevo Pedido</a>
+        <a href="#seccion-bandeja-pedidos" class="enlace-nav">📋 Pedidos del Día</a>
+        <a href="#seccion-catalogo-stock" class="enlace-nav">📦 Catálogo y Stock</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="contenedor principal">
+
+    <!-- ── 1. FORMULARIO DE PEDIDOS ANTICIPADOS (HU-02 / RF-04 / RNF-02) ──── -->
+    <section id="seccion-registro-pedido" aria-labelledby="titulo-registro" class="tarjeta-seccion">
+      <div class="seccion-cabecera">
+        <h2 id="titulo-registro">📝 Registrar Pedido Anticipado con Adelanto</h2>
+        <p class="ayuda-seccion">
+          Ingresa los datos del encargo acordado en mostrador. El saldo se calcula de forma automática.
+        </p>
+      </div>
+
+      <form id="form-pedido" class="formulario-mostrador" novalidate>
+        <div class="grid-formulario">
+
+          <!-- Campo 1: Cliente -->
+          <div class="grupo-campo">
+            <label for="cliente">Nombre del Cliente <span class="requerido">*</span></label>
+            <input id="cliente" name="cliente" type="text" placeholder="Ej: Policarpio Quispe" required autocomplete="name">
+          </div>
+
+          <!-- Campo 2: Teléfono / Celular -->
+          <div class="grupo-campo">
+            <label for="telefono">Celular / Teléfono <span class="requerido">*</span></label>
+            <input id="telefono" name="telefono" type="tel" placeholder="Ej: 76543210" required pattern="[0-9]{7,8}">
+          </div>
+
+          <!-- Campo 3: Material -->
+          <div class="grupo-campo">
+            <label for="producto-select">Material / Producto <span class="requerido">*</span></label>
+            <select id="producto-select" name="producto_id" required>
+              <option value="">Cargando catálogo...</option>
+            </select>
+          </div>
+
+          <!-- Campo 4: Cantidad -->
+          <div class="grupo-campo">
+            <label for="cantidad">Cantidad de Unidades <span class="requerido">*</span></label>
+            <input id="cantidad" name="cantidad" type="number" min="1" step="1" value="1" required>
+          </div>
+
+          <!-- Campo 5: Adelanto Recibido -->
+          <div class="grupo-campo">
+            <label for="adelanto">Adelanto Recibido (Bs) <span class="requerido">*</span></label>
+            <input id="adelanto" name="adelanto" type="number" min="0" step="0.50" value="100.00" required>
+            <small class="pista">Monto de referencia habitual: Bs 100.00</small>
+          </div>
+
+          <!-- Campo 6: Fecha convenida -->
+          <div class="grupo-campo">
+            <label for="fecha-entrega">Fecha Prometida de Entrega <span class="requerido">*</span></label>
+            <input id="fecha-entrega" name="fecha_entrega" type="date" required>
+          </div>
+
+        </div>
+
+        <!-- Previsualización del Saldo en Vivo (RF-05) -->
+        <div id="calculo-saldo-previo" class="caja-calculo-saldo" role="status">
+          Selecciona un material y cantidad para calcular el saldo.
+        </div>
+
+        <div class="acciones-formulario">
+          <button type="submit" class="btn-primario btn-confirmar-pedido">
+            💾 Registrar Pedido en Base de Datos
+          </button>
+        </div>
+
+        <!-- Mensajes de éxito o error del servidor -->
+        <div id="aviso-pedido" role="status" hidden></div>
+      </form>
+    </section>
+
+    <!-- ── 2. BANDEJA DE PEDIDOS DE HOY (HU-03 / HU-04 / RF-07 / RF-08) ───── -->
+    <section id="seccion-bandeja-pedidos" aria-labelledby="titulo-pedidos" class="tarjeta-seccion">
+      <div class="seccion-cabecera cabecera-con-acciones">
+        <div>
+          <h2 id="titulo-pedidos">📋 Bandeja de Compromisos y Entregas</h2>
+          <p class="ayuda-seccion">
+            Supervisa los materiales que deben despacharse hoy y cobra el saldo pendiente al momento de la entrega.
+          </p>
+        </div>
+        <div class="contador-pendientes-caja">
+          <span class="etiqueta-contador">Pendientes de hoy</span>
+          <span id="total-pendientes" class="numero-contador">0</span>
+        </div>
+      </div>
+
+      <!-- Filtros de fecha y búsqueda -->
+      <div class="barra-filtros-pedidos">
+        <div class="filtro-campo">
+          <label for="fecha-consulta">Fecha de entrega:</label>
+          <input id="fecha-consulta" type="date">
+        </div>
+
+        <div class="filtro-campo campo-flexible">
+          <label for="buscar-cliente">Buscar por cliente o teléfono:</label>
+          <input id="buscar-cliente" type="search" placeholder="Escribe el nombre o teléfono…">
+        </div>
+
+        <button type="button" id="btn-recargar-pedidos" class="btn-secundario">
+          🔄 Actualizar
+        </button>
+      </div>
+
+      <!-- Estado de carga, error con reintentar o vacío de pedidos -->
+      <div id="estado-pedidos" role="status">
+        <div class="estado-alerta estado-cargando">
+          <span class="icono-spinner">⏳</span>
+          <span>Cargando compromisos del día...</span>
+        </div>
+      </div>
+
+      <!-- Lista dinámica de pedidos -->
+      <ul id="lista-pedidos" class="lista-pedidos-mostrador" aria-live="polite"></ul>
+    </section>
+
+    <!-- ── 3. CATÁLOGO Y CONSULTA DE STOCK (HU-01 / RF-01 / RNF-05) ───────── -->
+    <section id="seccion-catalogo-stock" aria-labelledby="titulo-catalogo" class="tarjeta-seccion">
+      <div class="seccion-cabecera">
+        <h2 id="titulo-catalogo">📦 Catálogo de Materiales y Existencias en Almacén</h2>
+        <p class="ayuda-seccion">
+          Consulta existencias en tiempo real desde el mostrador para confirmar la venta inmediata al cliente.
+        </p>
+      </div>
+
+      <!-- Buscador y Filtros por Categoría -->
+      <div class="barra-controles-catalogo">
+        <div class="buscador-materiales">
+          <label for="buscador-prod" class="sr-only">Buscar material</label>
+          <input id="buscador-prod" type="search" placeholder="🔍 Buscar por nombre (ej: Cemento Viacha, Barra corrugada, Arena)...">
+        </div>
+
+        <div id="filtros-categoria" class="botones-categoria" role="group" aria-label="Filtrar por categoría">
+          <button type="button" class="btn-categoria activo" data-categoria="todos">Todos los Materiales</button>
+          <button type="button" class="btn-categoria" data-categoria="cemento">🏗️ Cemento</button>
+          <button type="button" class="btn-categoria" data-categoria="acero">🔩 Acero y Fierro</button>
+          <button type="button" class="btn-categoria" data-categoria="agregados">⏳ Áridos y Agregados</button>
+          <button type="button" class="btn-categoria" data-categoria="mamposteria">🧱 Mampostería</button>
+        </div>
+      </div>
+
+      <!-- Estado de carga, vacío o error con botón de reintentar -->
+      <div id="estado-catalogo" role="status">
+        <div class="estado-alerta estado-cargando">
+          <span class="icono-spinner">⏳</span>
+          <span>Consultando catálogo de Ferretería KateRey...</span>
+        </div>
+      </div>
+
+      <!-- Grilla de productos -->
+      <div id="lista-productos" class="grilla-materiales" aria-live="polite"></div>
+    </section>
+
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor pie-contenido">
+      <p>
+        <strong>Ferretería KateRey</strong> · Sistema de Gestión de Inventario y Pedidos Anticipados<br>
+        Universidad Mayor de San Andrés · Carrera de Informática (Sede Colquencha)<br>
+        Autor: <strong>Jhamil Najum Chino Huarachi</strong> · Noviembre 2026
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
