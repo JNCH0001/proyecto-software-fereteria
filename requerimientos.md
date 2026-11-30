@@ -43,19 +43,21 @@ Conforme a las delimitaciones establecidas en la propuesta aprobada, quedan expl
 
 ## 2. Requerimientos funcionales
 
-| Id | Declaración del requerimiento | Prioridad | Origen / Trazabilidad |
+Los requerimientos funcionales derivan directamente del diagnóstico empírico realizado en el establecimiento, sustentados en la entrevista semiestructurada aplicada el 16 y 17 de noviembre de 2026, la observación directa de mostrador del 18 de noviembre de 2026 y la revisión documental de 30 páginas del cuaderno comercial ([instrumento.md](file:///c:/Users/LENOVO%20AMD%20Ryzen%203/OneDrive/Escritorio/PS_FERETERIA/instrumento.md)):
+
+| Id | Declaración del requerimiento | Prioridad | Origen / Trazabilidad empírica |
 |---|---|:---:|---|
-| **RF-01** | El sistema **debe** permitir consultar el catálogo de productos y existencias disponibles mediante un buscador por nombre o código con respuesta inmediata. | Alta | Problema central y Observación 18/11 (demoras de 3 a 5 min al patio). |
-| **RF-02** | El sistema **debe** permitir registrar ventas directas de mostrador deduciendo de forma automática la cantidad vendida del stock disponible. | Alta | Objetivo específico 2 y Alcance 2 de la propuesta. |
-| **RF-03** | El sistema **debe** impedir el registro de una venta directa si la cantidad solicitada supera las existencias físicas registradas. | Alta | Diagnóstico de campo (evitar comprometer stock inexistente). |
-| **RF-04** | El sistema **debe** permitir registrar pedidos anticipados capturando: cliente, celular, producto, cantidad, adelanto recibido y fecha convenida de entrega. | Alta | Problema central y Objetivo específico 2. |
-| **RF-05** | El sistema **debe** calcular y registrar automáticamente el saldo restante por cobrar al momento de asentar el anticipo económico. | Alta | Observación 18/11 (errores aritméticos en anotaciones del cuaderno). |
-| **RF-06** | El sistema **debe** rechazar el registro de un pedido si falta el nombre del cliente, el celular de contacto, la fecha de entrega o si el adelanto es menor o igual a cero. | Alta | Revisión documental 18/11 (42% de pedidos sin celular y sin fecha límite). |
-| **RF-07** | El sistema **debe** listar los pedidos pendientes ordenados cronológicamente por la fecha de entrega más próxima. | Alta | Observación 18/11 (búsqueda reactiva hojeando 3 a 4 páginas atrás). |
-| **RF-08** | El sistema **debe** permitir marcar un pedido como entregado, registrando la fecha de despacho y confirmando la cancelación del saldo pendiente. | Alta | Ciclo de vida del pedido y Objetivo específico 3. |
-| **RF-09** | El sistema **debe** generar y descargar una copia de respaldo completa de la base de datos en formato de volcado SQL (.sql) desde el panel administrativo. | Alta | Causa raíz 4 y Objetivo específico 4 (riesgo de pérdida física del cuaderno). |
-| **RF-10** | El sistema **debe** presentar en la pantalla principal un resumen numérico de los pedidos comprometidos para entrega en la fecha en curso. | Media | Entrevista 18/11 (necesidad de conocer al inicio del día los pedidos a despachar). |
-| **RF-11** | El sistema **debería** permitir filtrar el historial de pedidos completados por rango de fechas para arqueo de entregas. | Baja | Solicitud complementaria de administración en mostrador. |
+| **RF-01** | El sistema **debe** permitir consultar el catálogo de productos y existencias disponibles mediante un buscador por nombre o código con respuesta inmediata. | Alta | Problema central y Observación en mostrador del 18/11/2026 (demoras de 3 a 5 min en traslados al patio trasero para verificar varillas y cemento). |
+| **RF-02** | El sistema **debe** permitir registrar ventas directas de mostrador deduciendo de forma automática la cantidad vendida del stock disponible. | Alta | Objetivo específico 2 y Entrevista con el propietario del 16/11/2026 (Bloque II, P3: automatizar rebaja de stock para evitar comprometer existencias ya vendidas). |
+| **RF-03** | El sistema **debe** impedir el registro de una venta directa si la cantidad solicitada supera las existencias físicas registradas en la base de datos. | Alta | Entrevista con el propietario del 16/11/2026 (Bloque IV, P11: incidencias críticas por sobrevender mercadería comprometida). |
+| **RF-04** | El sistema **debe** permitir registrar pedidos anticipados capturando: cliente, celular, producto, cantidad, adelanto recibido y fecha convenida de entrega. | Alta | Problema central y Entrevista del 16/11/2026 (Bloque III, P6 y P7: formalización del cuaderno de encargos con anticipo de Bs 100). |
+| **RF-05** | El sistema **debe** calcular y registrar automáticamente el saldo restante por cobrar al momento de asentar el anticipo económico (*Saldo = Total - Adelanto*). | Alta | Observación en mostrador del 18/11/2026 (errores aritméticos en cálculos mentales y notas rápidas) y Entrevista del 16/11/2026 (P9). |
+| **RF-06** | El sistema **debe** rechazar el registro de un pedido si falta el nombre del cliente, el celular de contacto, la fecha de entrega o si el adelanto es menor o igual a cero. | Alta | Revisión documental del cuaderno del 18/11/2026 (42% de pedidos históricos sin celular y 33% sin fecha de retiro) y Entrevista del 16/11/2026 (P7). |
+| **RF-07** | El sistema **debe** listar los pedidos pendientes ordenados cronológicamente por la fecha de entrega más próxima. | Alta | Observación en mostrador del 18/11/2026 (búsqueda reactiva hojeando 4 páginas atrás) y Entrevista del 16/11/2026 (P8). |
+| **RF-08** | El sistema **debe** permitir marcar un pedido como entregado, registrando la fecha de despacho y confirmando la cancelación del saldo pendiente. | Alta | Ciclo de vida del pedido y Entrevista con el dependiente del 16/11/2026 (Bloque III, P9: formalización del cobro de saldos al entregar mercadería). |
+| **RF-09** | El sistema **debe** generar y descargar una copia de respaldo completa de la base de datos en formato de volcado SQL (.sql) desde el panel administrativo. | Alta | Causa raíz 4 de la propuesta y Entrevista del 16/11/2026 (Bloque V, P14: deterioro por lluvias, humedad y polvo de cemento sobre el cuaderno físico). |
+| **RF-10** | El sistema **debe** presentar en la pantalla principal un resumen numérico de los pedidos comprometidos para entrega en la fecha en curso. | Media | Entrevista con el propietario del 16/11/2026 y sesión de validación del 17/11/2026 (Bloque VI, P17: necesidad de conocer a las 07:00 am los pedidos a despachar). |
+| **RF-11** | El sistema **debería** permitir filtrar el historial de pedidos completados por rango de fechas para arqueo de entregas. | Baja | Entrevista de validación del 17/11/2026 (solicitud complementaria de administración para control de ingresos por saldo cobrado). |
 
 ---
 

@@ -5,7 +5,7 @@ Programa Académico Desconcentrado "Técnico Superior en Informática"
 UMSA, Sede Colquencha  
 
 **Autor:** Jhamil Najum Chino Huarachi  
-**Fecha:** 18 de noviembre de 2026  
+**Fecha:** 11 de noviembre de 2026 (Aprobación inicial) · 18 de noviembre de 2026 (Consolidación de trabajo de campo)  
 
 ---
 
@@ -129,9 +129,9 @@ La sistematización protege los activos informativos de un emprendimiento famili
 ### Factibilidad
 
 #### Factibilidad técnica
-El sistema opera sobre la pila de software estándar Apache, PHP y MySQL/MariaDB bajo XAMPP en fase de desarrollo y sobre cualquier servidor web comercial compartido en producción.
-* **Riesgo técnico declarado:** Caídas temporales del servicio de Internet en el sector del local comercial durante las horas de atención.
-* **Mitigación:** Capacidad de ejecución contingente sobre red local Wi-Fi en el mostrador mediante un servidor local portátil si la conectividad externa se interrumpe.
+El sistema opera sobre la pila de software estándar Apache, PHP 8 y MySQL/MariaDB bajo XAMPP en fase de desarrollo y sobre cualquier servicio de alojamiento web comercial compartido en producción.
+* **Riesgo técnico declarado:** Caídas temporales o intermitencia del servicio público de Internet en la zona comercial de San Roque durante las horas de atención.
+* **Mitigación y especificación de hardware contingente:** Capacidad de ejecución contingente sobre red local Wi-Fi en el mostrador mediante un servidor local portátil (Mini PC / microcomputador local de bajo consumo con punto de acceso Wi-Fi dedicado para los teléfonos del mostrador). Este equipamiento opera de forma autónoma sin depender de enlace externo de Internet. Su costo de adquisición (Bs 450) se encuentra formalmente declarado e integrado en la matriz de factibilidad económica como inversión inicial en equipamiento de contingencia.
 
 #### Factibilidad operativa
 El sistema será utilizado por el propietario y su colaborador, quienes operan teléfonos inteligentes en su vida cotidiana. Las funciones clave se resuelven en interfaces intuitivas de una sola vista.
@@ -195,11 +195,13 @@ La planificación del trabajo se organiza mediante paquetes de productos identif
    4.3 Documento final de ingeniería y defensa
 ```
 
-### Cronograma de ejecución
+### Cronograma de ejecución (Módulo: 11 de noviembre al 09 de diciembre de 2026)
+
+El cronograma formal del proyecto abarca estrictamente las cuatro semanas lectivas de la asignatura (del 11 de noviembre al 09 de diciembre de 2026):
 
 | Periodo y fecha | Paquetes de trabajo (WBS) | Entregable verificable formal |
 |---|---|---|
-| **Semana 1** (16 al 20 de noviembre de 2026) | 1.1 Diagnóstico en local y 1.2 Propuesta formal | Documento de propuesta formal de proyecto aprobado |
-| **Semana 2** (23 al 27 de noviembre de 2026) | 2.1 Marco teórico y 2.2 Requerimientos IEEE 830 | Marco teórico, estado del arte y especificación formal de requerimientos |
-| **Semana 3** (30 de noviembre al 04 de diciembre de 2026) | 3.1 Inventario, 3.2 Pedidos y 3.3 Respaldo | Prototipo del sistema web funcional con base de datos relacional |
-| **Semana 4** (07 al 11 de diciembre de 2026) | 4.1 Pruebas, 4.2 Despliegue y 4.3 Documento final | Sistema web desplegado en producción, informe final y defensa académica |
+| **Semana 1** (11 al 17 de noviembre de 2026) | 1.1 Diagnóstico en local, entrevistas y 1.2 Propuesta formal | Documento de propuesta formal de proyecto integrador aprobado |
+| **Semana 2** (18 al 24 de noviembre de 2026) | 2.1 Marco teórico y 2.2 Requerimientos IEEE 830 | Marco teórico, estado del arte y especificación formal de requerimientos |
+| **Semana 3** (25 de noviembre al 01 de diciembre de 2026) | 3.1 Inventario, 3.2 Pedidos anticipados y 3.3 Respaldo | Prototipo del sistema web funcional con base de datos relacional MySQL |
+| **Semana 4** (02 al 09 de diciembre de 2026) | 4.1 Pruebas funcionales, 4.2 Despliegue y 4.3 Documento final | Sistema web desplegado en producción, informe técnico final y defensa académica |
