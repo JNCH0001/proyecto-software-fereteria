@@ -13,14 +13,34 @@ CREATE DATABASE IF NOT EXISTS ferreteria_katerey
 
 USE ferreteria_katerey;
 
--- ── 1. Tabla de Categorías ───────────────────────────────────────────────────
--- En datos.json las categorías eran un array de textos repetidos en cada producto.
--- Normalización: Se crea una tabla con id y nombre único.
 DROP TABLE IF EXISTS pedidos;
 DROP TABLE IF EXISTS productos;
 DROP TABLE IF EXISTS proveedores;
 DROP TABLE IF EXISTS categorias;
+DROP TABLE IF EXISTS usuarios;
 
+-- ── 1. Tabla de Usuarios (Autenticación del Dueño - Día 13) ───────────────────
+-- RNF-06 / Sección 9 y 10: La contraseña NUNCA se guarda en texto plano.
+-- Se guarda su hash calculado con password_hash().
+-- La columna usa VARCHAR(255) para garantizar que los hashes de bcrypt no se corten.
+CREATE TABLE usuarios (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  usuario    VARCHAR(50)  NOT NULL UNIQUE,
+  clave_hash VARCHAR(255) NOT NULL,
+  nombre     VARCHAR(100) NOT NULL,
+  rol        VARCHAR(30)  NOT NULL DEFAULT 'dueno',
+  creado     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Usuarios de prueba con hashes generados con PASSWORD_DEFAULT (bcrypt):
+-- 1. usuario: 'jhamil'  | clave: 'katerey2026'
+-- 2. usuario: 'dueno'   | clave: 'ferreteria-katerey'
+INSERT INTO usuarios (id, usuario, clave_hash, nombre, rol) VALUES
+  (1, 'jhamil', '$2y$10$0m2fxti1Oe4NHU8XmbXspe/bwr7PUAoHivwqblQa0VDl12MfwT0rW', 'Jhamil Chino Huarachi', 'administrador'),
+  (2, 'dueno',  '$2y$10$.pyLxQVnq6xO4ypEQ1MzxONOGx.vSfttaE6XfsHSWnnliMo5DV5Km', 'Propietario KateRey',    'dueno');
+
+-- ── 2. Tabla de Categorías ───────────────────────────────────────────────────
+-- Normalización del datos.json original de Programación Web.
 CREATE TABLE categorias (
   id     INT AUTO_INCREMENT PRIMARY KEY,
   nombre VARCHAR(50) NOT NULL UNIQUE
@@ -32,7 +52,7 @@ INSERT INTO categorias (id, nombre) VALUES
   (3, 'agregados'),
   (4, 'mamposteria');
 
--- ── 2. Tabla de Proveedores ──────────────────────────────────────────────────
+-- ── 3. Tabla de Proveedores ──────────────────────────────────────────────────
 -- En el negocio real los materiales provienen de plantas industriales específicas.
 CREATE TABLE proveedores (
   id       INT AUTO_INCREMENT PRIMARY KEY,
@@ -46,8 +66,8 @@ INSERT INTO proveedores (id, nombre, telefono) VALUES
   (3, 'Cantera y Agregados San Roque', '71500000'),
   (4, 'Cerámica Roja y Bloques El Alto', '72000000');
 
--- ── 3. Tabla de Productos ────────────────────────────────────────────────────
--- Catálogo oficial de Ferretería KateRey proveniente del frontend (datos.json).
+-- ── 4. Tabla de Productos ────────────────────────────────────────────────────
+-- Catálogo oficial de Ferretería KateRey.
 -- 'disponible' no se guarda como columna fija porque se calcula: (stock > 0).
 CREATE TABLE productos (
   id           INT AUTO_INCREMENT PRIMARY KEY,
@@ -78,10 +98,11 @@ INSERT INTO productos (id, nombre, categoria_id, proveedor_id, precio, unidad, s
   (11, 'Varilla lisa 6mm',         2, 2, 32.00, 'unidad', 60,  'varilla-lisa.jpg',   'Barra de 12 metros.'),
   (12, 'Cemento blanco',           1, 1, 95.00, 'bolsa',  15,  'cemento-blanco.jpg',  'Bolsa de 25 kg.');
 
--- ── 4. Tabla de Pedidos Anticipados ──────────────────────────────────────────
+-- ── 5. Tabla de Pedidos Anticipados ──────────────────────────────────────────
 -- Solución al problema central: reemplaza el cuaderno único de mostrador.
--- Incluye cliente, celular, producto, cantidad, adelanto monetario (Bs 100 ref),
--- cálculo automático de saldo, fecha convenida y control de entrega.
+-- PREGUNTA 11 DE LA GUÍA: 'precio_unitario' SE GUARDA EN CADA PEDIDO.
+-- Así, si mañana el precio del cemento sube de Bs 52 a Bs 55, el total histórico
+-- del pedido no se altera y el saldo por cobrar se mantiene fiel a lo pactado.
 CREATE TABLE pedidos (
   id              INT AUTO_INCREMENT PRIMARY KEY,
   cliente         VARCHAR(100)  NOT NULL,
@@ -107,20 +128,12 @@ INSERT INTO pedidos (cliente, telefono, producto_id, cantidad, precio_unitario, 
   ('Elena Condori',      '78901234', 9, 1000, 1.80, 1800.00, 200.00, 1600.00, CURDATE() + INTERVAL 1 DAY, FALSE, NULL),
   ('Ramiro Flores',      '69871234', 7,  5, 18.00,   90.00,  90.00,   0.00, CURDATE() - INTERVAL 1 DAY, TRUE, NOW());
 
--- ── 5. Consulta de verificación del catálogo ─────────────────────────────────
--- Devuelve exactamente los campos que espera el frontend con JOIN y LEFT JOIN
+-- ── 6. Consulta de Métricas del Panel del Dueño (Sección 11) ─────────────────
+-- Una sola consulta para el resumen financiero del día:
 SELECT
-  p.id,
-  p.nombre,
-  c.nombre AS categoria,
-  p.precio,
-  p.unidad,
-  p.stock,
-  (p.stock > 0) AS disponible,
-  p.img,
-  p.descripcion,
-  v.nombre AS proveedor
-FROM productos p
-JOIN categorias c ON c.id = p.categoria_id
-LEFT JOIN proveedores v ON v.id = p.proveedor_id
-ORDER BY p.id;
+  COUNT(*)                                  AS pedidos_hoy,
+  COALESCE(SUM(pe.total), 0)                AS total_dia,
+  COALESCE(SUM(pe.entregado = FALSE), 0)    AS por_entregar,
+  COALESCE(SUM(CASE WHEN pe.entregado = FALSE THEN pe.saldo ELSE 0 END), 0) AS saldo_por_cobrar
+FROM pedidos pe
+WHERE pe.fecha_entrega = CURDATE();

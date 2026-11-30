@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferretería KateRey · Panel del Dueño</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body class="cuerpo-panel">
+  <main class="contenedor panel-contenedor">
+    
+    <header class="panel-encabezado">
+      <h1>Ferretería KateRey · Panel</h1>
+      <a href="index.html" class="enlace-volver">← Volver a la página de pedidos</a>
+    </header>
+
+    <!-- ── VISTA 1: INICIAR SESIÓN (CUANDO NO HAY SESIÓN O 401) ────────────── -->
+    <section id="vista-login" class="tarjeta-seccion vista-login" aria-labelledby="titulo-login">
+      <h2 id="titulo-login">Iniciar sesión</h2>
+      <p class="ayuda-seccion">Acceso exclusivo para el propietario y administración del negocio.</p>
+
+      <form id="form-login" class="form-login" novalidate>
+        <div class="grupo-campo">
+          <label for="usuario-login">Usuario</label>
+          <input id="usuario-login" name="usuario" type="text" autocomplete="username" required placeholder="Ej: jhamil o dueno">
+        </div>
+
+        <div class="grupo-campo">
+          <label for="clave-login">Contraseña</label>
+          <input id="clave-login" name="clave" type="password" autocomplete="current-password" required placeholder="Ingresa tu contraseña">
+        </div>
+
+        <button type="submit" class="btn-primario btn-entrar">Entrar</button>
+
+        <p id="error-login" class="aviso-error" role="alert" hidden></p>
+      </form>
+      <div class="credenciales-pista">
+        <small>💡 <em>Usuarios de prueba: <strong>jhamil</strong> (clave: katerey2026) o <strong>dueno</strong> (clave: ferreteria-katerey)</em></small>
+      </div>
+    </section>
+
+    <!-- ── VISTA 2: PANEL PRIVADO DEL DUEÑO ────────────────────────────────── -->
+    <div id="vista-panel" class="vista-panel" hidden>
+      
+      <!-- Saludo y cierre de sesión -->
+      <div class="barra-usuario-panel">
+        <p>Hola, <strong id="usuario-nombre">Administrador</strong>. <button type="button" id="btn-cerrar-sesion" class="enlace-accion">Cerrar sesión</button></p>
+      </div>
+
+      <!-- Resumen del día (Sección 11 de la guía de estudio) -->
+      <section aria-labelledby="titulo-hoy" class="seccion-metricas-hoy">
+        <h2 id="titulo-hoy">Hoy</h2>
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-titulo">Pedidos para hoy</span>
+            <strong id="kpi-pedidos-hoy" class="kpi-valor">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-titulo">Total del día</span>
+            <strong id="kpi-total-dia" class="kpi-valor">Bs 0.00</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-titulo">Por entregar</span>
+            <strong id="kpi-por-entregar" class="kpi-valor">0</strong>
+          </div>
+          <div class="kpi-card kpi-saldo-card">
+            <span class="kpi-titulo">Saldo por cobrar</span>
+            <strong id="kpi-saldo-cobrar" class="kpi-valor">Bs 0.00</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pedidos de hoy / bandeja de despacho -->
+      <section aria-labelledby="titulo-pedidos-dia" class="tarjeta-seccion seccion-pedidos-panel">
+        <h2 id="titulo-pedidos-dia">Pedidos de hoy</h2>
+
+        <div class="filtros-panel">
+          <div class="filtro-campo">
+            <label for="fecha-filtro">Día</label>
+            <input id="fecha-filtro" type="date">
+          </div>
+
+          <div class="filtro-campo campo-flexible">
+            <label for="buscar-cliente-panel">Buscar por cliente o teléfono</label>
+            <input id="buscar-cliente-panel" type="search" placeholder="Escribe el nombre o teléfono…">
+          </div>
+        </div>
+
+        <p class="resumen-pendientes">Pendientes: <strong id="total-pendientes-panel">0</strong></p>
+
+        <!-- Indicador de los 3 estados (Cargando / Error con reintentar / Vacío) -->
+        <div id="estado-panel-pedidos" role="status">
+          <div class="estado-alerta estado-cargando">
+            <span>⏳ Cargando pedidos...</span>
+          </div>
+        </div>
+
+        <ul id="lista-pedidos-panel" class="pedidos"></ul>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script src="panel.js"></script>
+</body>
+</html>

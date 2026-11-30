@@ -4,16 +4,14 @@
    Proyecto Integrador · UMSA Colquencha · Día 13
    Autor: Jhamil Najum Chino Huarachi
 
-   Usos:
-     GET  pedidos.php                          Lista pendientes de hoy
-     GET  pedidos.php?fecha=2026-11-30         Lista pedidos de una fecha
-     GET  pedidos.php?cliente=Mamani           Busca pedidos por cliente o teléfono
-     GET  pedidos.php?todos=1                  Lista histórico completo
-     POST pedidos.php                          Registra un nuevo pedido (JSON)
-     POST pedidos.php?accion=entregar&id=3     Marca un pedido como entregado / cobrado
+   PROTECCIÓN DE ACCESO (Sección 7, 9 y 10 de la guía):
+   - GET pedidos.php: Exige sesión activa (exigir_login). Abierto sin sesión da 401.
+   - POST pedidos.php?accion=entregar: Exige sesión activa (exigir_login).
+   - POST pedidos.php: Público para recepción de encargos desde el catálogo o mostrador.
    ══════════════════════════════════════════════════════════════════════════════ */
 
 require 'conexion.php';
+require 'sesion.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -50,8 +48,11 @@ function formatear_tipos(array $filas): array
 
 $metodo = $_SERVER['REQUEST_METHOD'];
 
-// ── GET: Listar pedidos ───────────────────────────────────────────────────────
+// ── GET: Listar pedidos (PRIVADO - EXIGE LOGIN) ──────────────────────────────
 if ($metodo === 'GET') {
+    // Paso 7 de la guía: exigir_login(); al principio de la lectura de datos privados
+    exigir_login();
+
     $base = "
         SELECT
           pe.id,
@@ -89,7 +90,7 @@ if ($metodo === 'GET') {
     } elseif (isset($_GET['todos']) && $_GET['todos'] === '1') {
         $consulta = $pdo->prepare($base . " ORDER BY pe.fecha_entrega DESC, pe.id DESC");
     } else {
-        // Por defecto: Pedidos pendientes del día de hoy
+        // Por defecto: Pedidos pendientes de hoy
         $consulta = $pdo->prepare($base . "
             WHERE pe.fecha_entrega = CURDATE() AND pe.entregado = FALSE
             ORDER BY pe.id ASC
@@ -101,8 +102,10 @@ if ($metodo === 'GET') {
     responder(200, $pedidos);
 }
 
-// ── POST: Marcar como entregado y cobrado ──────────────────────────────────────
+// ── POST: Marcar como entregado y cobrado (PRIVADO - EXIGE LOGIN) ─────────────
 if ($metodo === 'POST' && ($_GET['accion'] ?? '') === 'entregar') {
+    exigir_login();
+
     $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($id === false) {
         responder(400, ['error' => 'Identificador de pedido no válido']);
@@ -122,7 +125,7 @@ if ($metodo === 'POST' && ($_GET['accion'] ?? '') === 'entregar') {
     responder(200, ['ok' => true, 'mensaje' => 'Pedido marcado como entregado y saldo cancelado']);
 }
 
-// ── POST: Registrar nuevo pedido anticipado ───────────────────────────────────
+// ── POST: Registrar nuevo pedido anticipado (PÚBLICO CON VALIDACIÓN) ──────────
 if ($metodo === 'POST') {
     $datos = json_decode(file_get_contents('php://input'), true);
     if (!is_array($datos)) {
@@ -136,7 +139,7 @@ if ($metodo === 'POST') {
     $cantidad = filter_var($datos['cantidad'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $adelanto = filter_var($datos['adelanto'] ?? 0, FILTER_VALIDATE_FLOAT);
 
-    // Validaciones obligatorias de negocio (RF-04, RF-06)
+    // Validaciones de negocio obligatorias (RF-04, RF-06)
     if ($cliente === '') {
         responder(400, ['error' => 'El nombre del cliente es obligatorio', 'campo' => 'cliente']);
     }
@@ -170,11 +173,11 @@ if ($metodo === 'POST') {
     $totalCalculado = round($precioUnitario * $cantidad, 2);
     $saldoCalculado = max(0.00, round($totalCalculado - $adelanto, 2));
 
-    // Ajuste de longitud segura para el cliente
     if (mb_strlen($cliente, 'UTF-8') > 100) {
         $cliente = mb_substr($cliente, 0, 100, 'UTF-8');
     }
 
+    // Almacenar precio_unitario histórico (Pregunta 11 de la guía)
     $insert = $pdo->prepare('
         INSERT INTO pedidos (
           cliente, telefono, producto_id, cantidad,

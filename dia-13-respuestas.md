@@ -1,5 +1,5 @@
 # Guía de Estudio N.° 13: La página se conecta al backend
-## Respuestas y Resolución de Retos Adaptados al Proyecto Integrador
+## Documento Oficial de Respuestas, Retos y Verificación de Criterios
 
 **Universidad Mayor de San Andrés**  
 **Programa Académico Desconcentrado "Técnico Superior en Informática" · Sede Colquencha**  
@@ -11,12 +11,12 @@
 
 ---
 
-## Primera Parte. Cuestionario de Repaso del Día 13
+## Primera Parte. Cuestionario de Repaso Completo (11 Preguntas de la Guía Oficial)
 
 ### 1. ¿Por qué con un servidor la petición puede fallar y con `datos.json` no?
 **Respuesta:**  
 Porque un archivo como `datos.json` es un recurso estático local que se lee directamente del sistema de archivos; si el archivo existe en la ruta, la lectura siempre se completa sin intermediarios.  
-En cambio, con un servidor (`productos.php` o `pedidos.php`), la petición depende de una cadena de componentes vivos que pueden fallar independientemente:
+En cambio, con un servidor (`productos.php`, `pedidos.php` o `panel.php`), la petición depende de una cadena de componentes vivos que pueden fallar independientemente:
 1. El servidor web Apache puede estar detenido o sobrecargado.
 2. El motor de base de datos MySQL puede estar apagado o rechazar la autenticación.
 3. El script PHP puede arrojar una excepción por un error en la consulta SQL o de sintaxis.
@@ -31,11 +31,11 @@ Toda interfaz profesional que consume datos asíncronos debe contemplar:
 
 | Estado | Qué ve el dependiente / cliente | Implementación en Ferretería KateRey |
 |---|---|---|
-| **1. Cargando (*Loading*)** | Un indicador visual claro de espera mientras los datos viajan. | Alerta ámbar con icono animado: *"Consultando catálogo de Ferretería KateRey..."* |
-| **2. Cargó bien (*Success / Con datos*)** | La información procesada y estructurada en pantalla. | Las tarjetas de materiales con precios formateados en bolivianos (`Bs ${precio.toFixed(2)}`) y stock disponible, o la tabla de pedidos. |
-| **3. Algo falló (*Error*)** | Un mensaje comprensible que orienta al usuario y ofrece una salida. | Alerta roja indicando: *"No se pudo cargar el catálogo. Verifica que Apache y MySQL estén encendidos en XAMPP"* junto con el botón interactivo **"🔄 Reintentar"**. |
+| **1. Cargando (*Loading*)** | Un aviso visual mientras llegan los datos. | Alerta ámbar con icono animado: *"Consultando catálogo de Ferretería KateRey..."* |
+| **2. Cargó bien (*Success / Con datos*)** | Los datos procesados y estructurados. | Las tarjetas de materiales con precios formateados en bolivianos (`Bs ${precio.toFixed(2)}`) y stock disponible, o la tabla de pedidos. |
+| **3. Algo falló (*Error*)** | Un mensaje claro y una forma de volver a intentar. | Alerta roja indicando: *"No se pudo cargar el catálogo. Verifica que Apache y MySQL estén encendidos en XAMPP"* junto con el botón interactivo **"🔄 Reintentar"**. |
 
-*Nota de ingeniería:* Existe además el **caso vacío** (cuando el array llega con `length === 0`), el cual no es un error de sistema sino un estado válido de negocio ("No hay pedidos pendientes para entrega hoy").
+*Nota de ingeniería:* El **caso vacío** (cuando el array llega con `length === 0`) no es un error de sistema sino un estado válido de negocio ("No hay pedidos pendientes para entrega hoy").
 
 ---
 
@@ -84,7 +84,7 @@ Por ello, la aplicación debe servirse bajo el protocolo HTTP mediante Apache en
 ### 7. ¿Qué pasa en tu página cuando apagas MySQL? Descríbelo.
 **Respuesta:**  
 Al detener el servicio de MySQL desde el panel de XAMPP y recargar `http://localhost/Jhamil_Chino/`:
-1. `productos.php` y `pedidos.php` intentan instanciar el objeto PDO en `conexion.php`.
+1. `productos.php` intenta instanciar el objeto PDO en `conexion.php`.
 2. Al no estar activo el puerto 3306, se dispara una excepción `PDOException`, la cual es capturada por el bloque `catch` de `conexion.php`, devolviendo un código `HTTP 500` con JSON `{"error": "No se pudo conectar a la base de datos..."}`.
 3. En el frontend (`app.js`), `fetch()` recibe la respuesta, pero la validación `if (!respuesta.ok)` detecta que el estado es 500 y lanza una excepción.
 4. El bloque `catch` de JavaScript se activa:
@@ -93,6 +93,43 @@ Al detener el servicio de MySQL desde el panel de XAMPP y recargar `http://local
      > *"No se pudo cargar el catálogo. Verifica que Apache y MySQL estén encendidos en XAMPP."*
    - Renderiza inmediatamente el botón interactivo **"🔄 Reintentar"**.
 5. La página **nunca queda en blanco**. Al volver a iniciar MySQL en XAMPP y presionar el botón "Reintentar" sin recargar el navegador, el sistema recupera la conexión y muestra instantáneamente el catálogo de materiales y la lista de pedidos.
+
+---
+
+### 8. ¿Por qué la base guarda el hash de la contraseña y no la contraseña?
+**Respuesta:**  
+Porque si la base de datos se viera comprometida (por un volcado no autorizado, una inyección SQL o una copia física indebida), almacenar contraseñas en texto plano permitiría a cualquier atacante leer y utilizar de inmediato las credenciales de todos los usuarios.  
+Un **hash** generado con algoritmos criptográficos robustos (como bcrypt mediante `password_hash()`) es una función **unidireccional e irreversible**: no existe operación matemática que permita reconstruir la contraseña original a partir del hash.  
+Al iniciar sesión, la función `password_verify($clave_ingresada, $clave_hash)` calcula el hash de lo que escribió el usuario y lo compara matemáticamente con el resumen almacenado, validando la identidad sin necesidad de que el sistema conozca ni almacene jamás la contraseña en claro.
+
+---
+
+### 9. ¿Qué es la sesión, y qué viaja en cada petición después de entrar?
+**Respuesta:**  
+El protocolo HTTP es un protocolo sin estado (*stateless*): no retiene memoria de peticiones anteriores y trata cada solicitud como si viniera de un cliente totalmente nuevo.  
+La **sesión** es el mecanismo del servidor que permite conservar el estado de autenticación a lo largo de múltiples peticiones:
+1. Al invocar `session_start()` en el servidor, PHP genera un identificador aleatorio, largo e infalsificable denominado *Session ID* (almacenado en la cookie `PHPSESSID` en el navegador del cliente).
+2. En cada petición subsecuente, **la contraseña no vuelve a enviarse jamás; únicamente viaja esa cookie con el identificador de sesión**.
+3. El servidor recibe la cookie, busca en su memoria o disco el arreglo superglobal `$_SESSION` asociado a ese identificador y comprueba si existe `$_SESSION['usuario_id']`. Si existe, reconoce al usuario como autenticado.
+
+---
+
+### 10. ¿Por qué esconder el enlace al panel no protege los datos de los clientes?
+**Respuesta:**  
+Porque ocultar un enlace en el HTML mediante CSS (`display: none` o quitando la etiqueta `<a>`) es una medida cosmética en el cliente (*seguridad por oscuridad*), la cual no ofrece ninguna barrera real:
+- Cualquier usuario puede abrir las herramientas de desarrollador (`F12`), inspeccionar el código o simplemente escribir la URL directa en el navegador: `http://localhost/Jhamil_Chino/pedidos.php` o `panel.php`.
+- Si el backend no exigiera autenticación, devolvería los nombres, números de celular y saldos de todos los clientes a cualquiera que consulte el endpoint.  
+**La verdadera protección reside en el servidor**: en `pedidos.php` y `panel.php` se incluye la función `exigir_login()`. Si alguien consulta el archivo sin una sesión activa, el servidor corta la ejecución inmediatamente y responde con un código de error `HTTP 401 (No autorizado)`, protegiendo la información independientemente de lo que se vea en el HTML.
+
+---
+
+### 11. El total del panel se calcula con el precio de hoy. ¿Qué pasa si mañana sube el precio de un producto? ¿Qué habría que guardar en el pedido para evitarlo?
+**Respuesta:**  
+Si el total del pedido se calculara al vuelo mediante `pe.cantidad * pr.precio` usando el precio actual de la tabla `productos`:
+- Si mañana la bolsa de cemento sube de Bs 52 a Bs 55, todos los pedidos registrados en días anteriores sufrirían una alteración retrospectiva e indebida en su total y en su saldo restante.
+- Esto generaría graves distorsiones contables, reclamos de clientes en mostrador al cobrarles un saldo diferente al convenido y falsificación involuntaria del historial de ventas.  
+**Para evitarlo:** En la tabla `pedidos` **se debe guardar obligatoriamente una columna `precio_unitario` (y/o la columna `total`) al momento exacto en que se realiza el encargo**.  
+De este modo, aunque el catálogo de la ferretería actualice sus precios en el futuro, los pedidos históricos mantienen su precio contractual inalterable.
 
 ---
 
@@ -116,7 +153,7 @@ Al detener el servicio de MySQL desde el panel de XAMPP y recargar `http://local
 ### Nivel Medio - Tu Proyecto Completo en Apache
 
 - [x] Proyecto copiado dentro de `C:\xampp\htdocs\Jhamil_Chino\`
-- [x] Llamadas `fetch` apuntando a `productos.php` y `pedidos.php`
+- [x] Llamadas `fetch` apuntando a `productos.php`, `pedidos.php`, `login.php` y `panel.php`
 - [x] Servido y accesible vía Apache en: `http://localhost/Jhamil_Chino/`
 - [x] Catálogo y pedidos poblados con datos normalizados de `ferreteria_katerey`
 - [x] Manejo robusto de los tres estados (cargando, éxito, error y caso vacío)
@@ -125,7 +162,7 @@ Al detener el servicio de MySQL desde el panel de XAMPP y recargar `http://local
 
 ### Nivel Extra - El Botón de Reintentar
 
-Se implementó dinámicamente en `app.js` dentro de la función `mostrarError()`:
+Se implementó dinámicamente en `app.js` y `panel.js` dentro de la función `mostrarError()`:
 
 ```javascript
 function mostrarError(contenedorEstado, mensaje, callbackReintentar) {
@@ -140,14 +177,12 @@ function mostrarError(contenedorEstado, mensaje, callbackReintentar) {
   caja.appendChild(texto);
 
   if (typeof callbackReintentar === "function") {
-    const btnReintentar = document.createElement("button");
-    btnReintentar.type = "button";
-    btnReintentar.className = "btn-reintentar";
-    btnReintentar.textContent = "🔄 Reintentar";
-    btnReintentar.addEventListener("click", () => {
-      callbackReintentar();
-    });
-    caja.appendChild(btnReintentar);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-reintentar";
+    btn.textContent = "🔄 Reintentar";
+    btn.addEventListener("click", callbackReintentar);
+    caja.appendChild(btn);
   }
 
   contenedorEstado.appendChild(caja);
@@ -169,21 +204,13 @@ Esta decisión de arquitectura inicial permite que agregar la funcionalidad de r
 
 ---
 
-## Tercera Parte. Guía de Ejecución y Pruebas del Proyecto
+## Tercera Parte. Lista de Verificación Final (Checklist de la Guía)
 
-### Pasos para levantar el sistema en tu computadora:
-
-1. **Abrir XAMPP Control Panel:**
-   - Iniciar **Apache** (botón *Start*).
-   - Iniciar **MySQL** (botón *Start*).
-
-2. **Cargar la Base de Datos:**
-   - Abre tu navegador en `http://localhost/phpmyadmin/`.
-   - Haz clic en la pestaña **Importar** (o pestaña **SQL**).
-   - Selecciona el archivo `C:\xampp\htdocs\Jhamil_Chino\esquema.sql` (o cópialo y pégalo) y presiona **Continuar**.
-   - Esto creará la base de datos `ferreteria_katerey` con sus tablas normalizadas (`categorias`, `proveedores`, `productos`, `pedidos`) y sus datos iniciales.
-
-3. **Abrir el Sistema Web:**
-   - Ingresa en el navegador a:  
-     `http://localhost/Jhamil_Chino/`
-   - Podrás registrar nuevos pedidos con cálculo en vivo de saldo, despachar pedidos de hoy y consultar existencias en almacén.
+Antes de dar por terminada la sección, revisa:
+- [x] **La página carga datos de tu base, abierta desde Apache:** Operable en `http://localhost/Jhamil_Chino/index.html`.
+- [x] **Con MySQL apagado se ve un mensaje claro:** Despliega alerta roja explicativa con botón de reintentar.
+- [x] **Sin datos se ve un mensaje de "no hay", no un error:** Mensajes explícitos para catálogo y pedidos.
+- [x] **Los precios se ven como números formateados:** `Bs ${precio.toFixed(2)}`.
+- [x] **Tu endpoint privado, abierto sin sesión, responde 401:** `pedidos.php` y `panel.php` devuelven HTTP 401 con `{"error": "Hay que iniciar sesión..."}`.
+- [x] **Con el usuario de prueba se entra al panel, y «Cerrar sesión» vuelve a pedir la contraseña:** Probado con `jhamil / katerey2026` y `dueno / ferreteria-katerey`.
+- [x] **En la tabla usuarios no hay ninguna contraseña escrita, solo hashes:** Hashes `bcrypt` generados con `password_hash()`.
