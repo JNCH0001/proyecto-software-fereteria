@@ -8,7 +8,7 @@
 </head>
 <body class="cuerpo-panel">
   <main class="contenedor panel-contenedor">
-    
+
     <header class="panel-encabezado">
       <h1>Ferretería KateRey · Panel</h1>
       <a href="index.html" class="enlace-volver">← Volver a la página de pedidos</a>
@@ -22,7 +22,7 @@
       <form id="form-login" class="form-login" novalidate>
         <div class="grupo-campo">
           <label for="usuario-login">Usuario</label>
-          <input id="usuario-login" name="usuario" type="text" autocomplete="username" required placeholder="Ej: jhamil o dueno">
+          <input id="usuario-login" name="usuario" type="text" autocomplete="username" required placeholder="Ingresa tu usuario">
         </div>
 
         <div class="grupo-campo">
@@ -34,20 +34,19 @@
 
         <p id="error-login" class="aviso-error" role="alert" hidden></p>
       </form>
-      <div class="credenciales-pista">
-        <small>💡 <em>Usuarios de prueba: <strong>jhamil</strong> (clave: katerey2026) o <strong>dueno</strong> (clave: ferreteria-katerey)</em></small>
-      </div>
     </section>
 
     <!-- ── VISTA 2: PANEL PRIVADO DEL DUEÑO ────────────────────────────────── -->
     <div id="vista-panel" class="vista-panel" hidden>
-      
-      <!-- Saludo y cierre de sesión -->
-      <div class="barra-usuario-panel">
-        <p>Hola, <strong id="usuario-nombre">Administrador</strong>. <button type="button" id="btn-cerrar-sesion" class="enlace-accion">Cerrar sesión</button></p>
-      </div>
 
-      <!-- Resumen del día (Sección 11 de la guía de estudio) -->
+      <!-- Saludo, respaldo SQL y cierre de sesión -->
+      <div class="barra-usuario-panel barra-acciones-panel">
+        <p>Hola, <strong id="usuario-nombre">Administrador</strong>. <button type="button" id="btn-cerrar-sesion" class="enlace-accion">Cerrar sesión</button></p>
+        <button type="button" id="btn-respaldo-sql" class="btn-respaldo-sql">💾 Descargar Respaldo BD (.sql)</button>
+      </div>
+      <p id="estado-respaldo" class="estado-respaldo" role="status" hidden></p>
+
+      <!-- Resumen del día (Sección 11 + PDF Lab 3: pedidos, ventas, reservas) -->
       <section aria-labelledby="titulo-hoy" class="seccion-metricas-hoy">
         <h2 id="titulo-hoy">Hoy</h2>
         <div class="kpi-grid">
@@ -56,7 +55,7 @@
             <strong id="kpi-pedidos-hoy" class="kpi-valor">0</strong>
           </div>
           <div class="kpi-card">
-            <span class="kpi-titulo">Total del día</span>
+            <span class="kpi-titulo">Total pedidos del día</span>
             <strong id="kpi-total-dia" class="kpi-valor">Bs 0.00</strong>
           </div>
           <div class="kpi-card">
@@ -67,7 +66,35 @@
             <span class="kpi-titulo">Saldo por cobrar</span>
             <strong id="kpi-saldo-cobrar" class="kpi-valor">Bs 0.00</strong>
           </div>
+          <div class="kpi-card">
+            <span class="kpi-titulo">Ventas directas hoy</span>
+            <strong id="kpi-ventas-hoy" class="kpi-valor">0 (Bs 0.00)</strong>
+          </div>
         </div>
+      </section>
+
+      <!-- Venta directa de mostrador (RF-02 y RF-03) -->
+      <section aria-labelledby="titulo-venta-directa" class="tarjeta-seccion seccion-venta-panel">
+        <h2 id="titulo-venta-directa">Registrar venta directa de mostrador</h2>
+        <form id="form-venta-directa" class="form-venta-grid" novalidate>
+          <div class="filtro-campo campo-flexible">
+            <label for="venta-producto">Producto</label>
+            <select id="venta-producto" name="producto_id" required>
+              <option value="">Cargando catálogo...</option>
+            </select>
+          </div>
+
+          <div class="filtro-campo">
+            <label for="venta-cantidad">Cantidad</label>
+            <input id="venta-cantidad" name="cantidad" type="number" min="1" step="1" value="1" required>
+          </div>
+
+          <div class="filtro-campo filtro-boton">
+            <button type="submit" class="btn-primario btn-registrar-venta">Registrar Venta</button>
+          </div>
+        </form>
+        <p id="estado-venta" class="estado-venta" role="status" hidden></p>
+        <ul id="lista-ventas-panel" class="pedidos"></ul>
       </section>
 
       <!-- Pedidos de hoy / bandeja de despacho -->
@@ -88,7 +115,6 @@
 
         <p class="resumen-pendientes">Pendientes: <strong id="total-pendientes-panel">0</strong></p>
 
-        <!-- Indicador de los 3 estados (Cargando / Error con reintentar / Vacío) -->
         <div id="estado-panel-pedidos" role="status">
           <div class="estado-alerta estado-cargando">
             <span>⏳ Cargando pedidos...</span>

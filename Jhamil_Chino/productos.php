@@ -49,8 +49,11 @@ if (!empty($categoria) && strtolower($categoria) !== 'todos') {
 }
 
 if (!empty($busqueda)) {
-    $sql .= " AND (p.nombre LIKE :busq OR p.descripcion LIKE :busq OR c.nombre LIKE :busq)";
-    $params[':busq'] = '%' . $busqueda . '%';
+    $sql .= " AND (p.nombre LIKE :busq1 OR p.descripcion LIKE :busq2 OR c.nombre LIKE :busq3)";
+    $likeBusq = '%' . $busqueda . '%';
+    $params[':busq1'] = $likeBusq;
+    $params[':busq2'] = $likeBusq;
+    $params[':busq3'] = $likeBusq;
 }
 
 $sql .= " ORDER BY p.id ASC";

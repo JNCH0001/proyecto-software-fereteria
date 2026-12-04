@@ -13,6 +13,7 @@ CREATE DATABASE IF NOT EXISTS ferreteria_katerey
 
 USE ferreteria_katerey;
 
+DROP TABLE IF EXISTS ventas;
 DROP TABLE IF EXISTS pedidos;
 DROP TABLE IF EXISTS productos;
 DROP TABLE IF EXISTS proveedores;
@@ -100,9 +101,8 @@ INSERT INTO productos (id, nombre, categoria_id, proveedor_id, precio, unidad, s
 
 -- ── 5. Tabla de Pedidos Anticipados ──────────────────────────────────────────
 -- Solución al problema central: reemplaza el cuaderno único de mostrador.
--- PREGUNTA 11 DE LA GUÍA: 'precio_unitario' SE GUARDA EN CADA PEDIDO.
--- Así, si mañana el precio del cemento sube de Bs 52 a Bs 55, el total histórico
--- del pedido no se altera y el saldo por cobrar se mantiene fiel a lo pactado.
+-- 'precio_unitario' SE GUARDA en cada pedido para preservar el precio pactado;
+-- 'total' y 'saldo' NO se guardan porque se calculan desde cantidad, precio_unitario y adelanto.
 CREATE TABLE pedidos (
   id              INT AUTO_INCREMENT PRIMARY KEY,
   cliente         VARCHAR(100)  NOT NULL,
@@ -110,9 +110,7 @@ CREATE TABLE pedidos (
   producto_id     INT           NOT NULL,
   cantidad        INT           NOT NULL,
   precio_unitario DECIMAL(10,2) NOT NULL,
-  total           DECIMAL(10,2) NOT NULL,
   adelanto        DECIMAL(10,2) NOT NULL DEFAULT 0.00,
-  saldo           DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   fecha_entrega   DATE          NOT NULL,
   entregado       BOOLEAN       NOT NULL DEFAULT FALSE,
   creado          TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -122,18 +120,33 @@ CREATE TABLE pedidos (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Datos de prueba para verificación inmediata en el mostrador:
-INSERT INTO pedidos (cliente, telefono, producto_id, cantidad, precio_unitario, total, adelanto, saldo, fecha_entrega, entregado, fecha_despacho) VALUES
-  ('Carlos Mamani',      '71234567', 3, 20, 52.00, 1040.00, 100.00, 940.00, CURDATE(), FALSE, NULL),
-  ('Policarpio Quispe',  '76543210', 1, 10, 45.00,  450.00, 100.00, 350.00, CURDATE(), FALSE, NULL),
-  ('Elena Condori',      '78901234', 9, 1000, 1.80, 1800.00, 200.00, 1600.00, CURDATE() + INTERVAL 1 DAY, FALSE, NULL),
-  ('Ramiro Flores',      '69871234', 7,  5, 18.00,   90.00,  90.00,   0.00, CURDATE() - INTERVAL 1 DAY, TRUE, NOW());
+INSERT INTO pedidos (cliente, telefono, producto_id, cantidad, precio_unitario, adelanto, fecha_entrega, entregado, fecha_despacho) VALUES
+  ('Carlos Mamani',      '71234567', 3, 20, 52.00, 100.00, CURDATE(), FALSE, NULL),
+  ('Policarpio Quispe',  '76543210', 1, 10, 45.00, 100.00, CURDATE(), FALSE, NULL),
+  ('Elena Condori',      '78901234', 9, 1000, 1.80, 200.00, CURDATE() + INTERVAL 1 DAY, FALSE, NULL),
+  ('Ramiro Flores',      '69871234', 7,  5, 18.00,  90.00, CURDATE() - INTERVAL 1 DAY, TRUE, NOW());
 
--- ── 6. Consulta de Métricas del Panel del Dueño (Sección 11) ─────────────────
--- Una sola consulta para el resumen financiero del día:
-SELECT
-  COUNT(*)                                  AS pedidos_hoy,
-  COALESCE(SUM(pe.total), 0)                AS total_dia,
-  COALESCE(SUM(pe.entregado = FALSE), 0)    AS por_entregar,
-  COALESCE(SUM(CASE WHEN pe.entregado = FALSE THEN pe.saldo ELSE 0 END), 0) AS saldo_por_cobrar
-FROM pedidos pe
-WHERE pe.fecha_entrega = CURDATE();
+-- ── 6. Tabla de Ventas Directas de Mostrador (RF-02, RF-03) ──────────────────
+-- El total no se guarda porque se calcula en consulta: (cantidad * precio_unitario).
+CREATE TABLE ventas (
+  id              INT AUTO_INCREMENT PRIMARY KEY,
+  producto_id     INT           NOT NULL,
+  cantidad        INT           NOT NULL,
+  precio_unitario DECIMAL(10,2) NOT NULL,
+  creado          TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  FOREIGN KEY (producto_id) REFERENCES productos(id) ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT INTO ventas (producto_id, cantidad, precio_unitario) VALUES
+  (4, 5, 48.00),
+  (5, 2, 28.00);
+
+-- ── Referencia de consulta de métricas del Panel del Dueño ───────────────────
+-- SELECT
+--   COUNT(*)                                  AS pedidos_hoy,
+--   COALESCE(SUM(pe.total), 0)                AS total_dia,
+--   COALESCE(SUM(pe.entregado = FALSE), 0)    AS por_entregar,
+--   COALESCE(SUM(CASE WHEN pe.entregado = FALSE THEN pe.saldo ELSE 0 END), 0) AS saldo_por_cobrar
+-- FROM pedidos pe
+-- WHERE pe.fecha_entrega = CURDATE();

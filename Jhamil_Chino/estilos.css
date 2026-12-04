@@ -2294,3 +2294,83 @@ body.tema-oscuro .resumen-valor-total {
   font-weight: 700;
   font-size: 0.9rem;
 }
+
+.badge-agotado {
+  display: inline-block;
+  margin-top: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stock-disponible {
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: #15803d;
+  font-weight: 600;
+}
+
+.barra-acciones-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.btn-respaldo-sql {
+  background: #0f766e;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-respaldo-sql:hover {
+  background: #115e59;
+}
+
+.form-venta-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-end;
+  margin-bottom: 1rem;
+}
+
+.form-venta-grid .filtro-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 140px;
+}
+
+.form-venta-grid .campo-flexible {
+  flex: 1;
+  min-width: 220px;
+}
+
+.form-venta-grid select,
+.form-venta-grid input {
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.aviso-exito {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  padding: 0.65rem 0.85rem;
+  margin: 0.5rem 0;
+  font-weight: 600;
+}

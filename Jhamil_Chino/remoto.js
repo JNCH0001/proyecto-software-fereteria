@@ -1,14 +1,28 @@
 // ── remoto.js ─────────────────────────────────────────────────────────────
-// Conexión del frontend al backend propio (productos.php) - Día 13
+// Conexión del frontend al backend propio (productos.php) - Día 13 y Día 14
 // Implementa los 3 estados: cargando, con datos y error (+ botón reintentar)
+// y limpia las tarjetas para nunca mezclar datos ficticios si MySQL falla o está vacío.
 
 const URL_PRODUCTOS = "productos.php";
 const btnCargarRemoto = document.querySelector("#cargar-remoto");
 const estadoCatalogo = document.querySelector("#estado-catalogo");
 const contenedorProductos = document.querySelector("#lista-productos");
+const textoResultadoCatalogo = document.querySelector("#resultado");
+
+window.catalogoRemotoDisponible = false;
+
+function limpiarCatalogoRenderizado() {
+  if (contenedorProductos) {
+    contenedorProductos.innerHTML = "";
+  }
+  if (textoResultadoCatalogo) {
+    textoResultadoCatalogo.textContent = "";
+  }
+}
 
 // ── 1. GESTIÓN DE LOS TRES ESTADOS DE PANTALLA ──────────────────────────────
 function mostrarEstadoCargando(mensaje = "Conectando con la base de datos de Ferretería KateRey...") {
+  limpiarCatalogoRenderizado();
   if (estadoCatalogo) {
     estadoCatalogo.innerHTML = `
       <div class="estado-alerta estado-cargando">
@@ -21,6 +35,8 @@ function mostrarEstadoCargando(mensaje = "Conectando con la base de datos de Fer
 }
 
 function mostrarEstadoError(mensaje, callbackReintentar) {
+  window.catalogoRemotoDisponible = false;
+  limpiarCatalogoRenderizado();
   if (estadoCatalogo) {
     estadoCatalogo.innerHTML = "";
     const alerta = document.createElement("div");
@@ -45,6 +61,7 @@ function mostrarEstadoError(mensaje, callbackReintentar) {
 }
 
 function mostrarEstadoVacio(mensaje = "No hay productos para mostrar en este momento.") {
+  limpiarCatalogoRenderizado();
   if (estadoCatalogo) {
     estadoCatalogo.innerHTML = `
       <div class="estado-alerta estado-vacio">
@@ -62,41 +79,34 @@ function ocultarEstadoCatalogo() {
   }
 }
 
-// ── 2. FUNCIÓN DE CARGA CON fetch AL ENDPOINT (Día 13) ───────────────────────
+// ── 2. FUNCIÓN DE CARGA CON fetch AL ENDPOINT ───────────────────────────────
 async function cargarProductosDesdeBackend(url = URL_PRODUCTOS) {
   mostrarEstadoCargando("Consultando existencias de materiales en MySQL...");
 
   try {
     const respuesta = await fetch(url);
 
-    // fetch no lanza error con 404 o 500; se revisa .ok a mano (Sección 3 de la guía)
+    // fetch no rechaza en HTTP 404/500; verificar respuesta.ok manualmente
     if (!respuesta.ok) {
       throw new Error(`El servidor respondió con código HTTP ${respuesta.status}`);
     }
 
     const datos = await respuesta.json();
-
-    // Normalizar si viene como array plano o como { productos: [...] }
     const listaRecibida = Array.isArray(datos) ? datos : (datos.productos || []);
 
+    if (typeof productos !== "undefined" && Array.isArray(productos)) {
+      productos.length = 0;
+      productos.push(...listaRecibida);
+    }
+
     if (listaRecibida.length === 0) {
+      window.catalogoRemotoDisponible = true;
       mostrarEstadoVacio("No hay productos registrados en la base de datos.");
       return;
     }
 
-    // Actualizamos el array global 'productos' de datos.js
-    if (typeof productos !== "undefined" && Array.isArray(productos)) {
-      listaRecibida.forEach(remoto => {
-        const idx = productos.findIndex(p => p.id === remoto.id);
-        if (idx !== -1) {
-          productos[idx] = { ...productos[idx], ...remoto };
-        } else {
-          productos.push(remoto);
-        }
-      });
-    }
+    window.catalogoRemotoDisponible = true;
 
-    // Renderizar mediante el pipeline original de eventos.js / render.js
     if (typeof actualizar === "function") {
       actualizar();
     } else if (typeof render === "function") {
@@ -108,16 +118,14 @@ async function cargarProductosDesdeBackend(url = URL_PRODUCTOS) {
     }
 
     if (typeof mostrarNotificacion === "function") {
-      mostrarNotificacion(`${listaRecibida.length} materiales cargados desde la base de datos`, "exito");
+      mostrarNotificacion(`${listaRecibida.length} materiales cargados desde MySQL`, "exito");
     }
 
     ocultarEstadoCatalogo();
-    console.log("Materiales cargados desde backend propio con éxito:", listaRecibida.length);
-
   } catch (error) {
     console.error("Detalle técnico del fallo al cargar catálogo:", error);
     mostrarEstadoError(
-      "No se pudo conectar a la base de datos. Verifica que el servicio <strong>MySQL</strong> esté iniciado (Start) en el panel de XAMPP.",
+      "No se pudo conectar a la base de datos. Verifica que Apache y <strong>MySQL</strong> estén iniciados en XAMPP.",
       () => cargarProductosDesdeBackend(url)
     );
   }
@@ -128,7 +136,6 @@ if (btnCargarRemoto) {
   btnCargarRemoto.addEventListener("click", () => cargarProductosDesdeBackend());
 }
 
-// Carga automática inicial desde la base de datos
 document.addEventListener("DOMContentLoaded", () => {
   cargarProductosDesdeBackend();
 });
