@@ -37,18 +37,18 @@ Tomando como referencia una tarifa formativa de desarrollador junior de **Bs 35 
 
 ---
 
-## 3. Infraestructura y operación (Primer año)
+## 3. Infraestructura y operación (Mensual y Primer año)
 
 Un sistema en producción tiene costos recurrentes más allá de su programación inicial:
 
-| Concepto | Periodicidad | Costo estimado (Bs) |
-|---|---|---:|
-| Alojamiento web compartido (Apache, PHP 8 y MySQL/MariaDB) | Anual | 350 |
-| Dominio territorial boliviano (`.bo`) | Anual | 250 |
-| Certificado HTTPS / SSL (Let's Encrypt en cPanel) | Anual (incluido) | 0 |
-| Hardware local de contingencia Wi-Fi (Mini PC para operación sin internet) | Inversión única | 450 |
-| **Total infraestructura (Año 1)** | | **1.050** |
-| **Renovación operativa (Año 2 en adelante)** | Anual | **600** |
+| Concepto | Costo mensual equiv. (Bs) | Costo anual / único (Bs) |
+|---|---:|---:|
+| Alojamiento web compartido (Apache, PHP 8 y MySQL/MariaDB) | ~29,17 / mes | 350 / año |
+| Dominio territorial boliviano (`.bo`) | ~20,83 / mes | 250 / año |
+| Certificado HTTPS / SSL (Let's Encrypt en cPanel) | 0,00 / mes | 0 / año (incluido) |
+| Hardware local de contingencia Wi-Fi (Mini PC para operación sin internet) | — | 450 (inversión única) |
+| **Total infraestructura (Año 1)** | **~50,00 / mes + inversión única** | **1.050** |
+| **Renovación operativa (Año 2 en adelante)** | **~50,00 / mes** | **600 / año** |
 
 ---
 
