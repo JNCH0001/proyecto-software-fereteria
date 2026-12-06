@@ -1,8 +1,10 @@
 # Ferretería KateRey - Catálogo y Preventa Web
 
+> **Confirma existencias en segundos y controla tus pedidos con adelanto desde el celular, para no perder clientes en mostrador ni olvidar entregas pactadas.**
+
 **Estudiante:** Jhamil Najum Chino Huarachi  
 **Cliente:** Ferretería KateRey  
-**URL:** [Próximamente disponible]
+**Documentación completa del proyecto:** ver [README.md](../README.md) en la raíz del repositorio.
 ---
 ## ¿Qué problema resuelve?
 Antes, el negocio tomaba pedidos a mano o por llamadas, lo que obligaba a contratar personal extra, encarecía los costos y causaba errores. Además, el cliente no recibía ningún recibo de respaldo.
